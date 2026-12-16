@@ -1,0 +1,251 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>AI final flashcards</title>
+<meta name="claude:search" content="Flashcard trainer for an AI final exam covering CNNs, object detection, RNNs, NLP, tokenization and Transformers. You answer multiple-choice cards, see the explanation under each card, and wrongly answered cards come back for review. A results screen shows accuracy per topic and lists every mistake with its explanation, like Anki or Quizlet learn mode.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0a0d18);--ink:light-dark(#0b0f1e,#e8ecff);--mut:light-dark(#4a5170,#9aa3c7);--zone:light-dark(#eef2ff,#141a33);--line:light-dark(#d5dcf5,#27305a);--blue:#1240e0;--ok:light-dark(#0b7a3b,#4ade80);--okbg:light-dark(#e3f6ea,#0f2a1b);--bad:light-dark(#c0182f,#ff6b7d);--badbg:light-dark(#fde8eb,#2e1118)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Space Grotesk",Inter,sans-serif;line-height:1.1;margin:0}
+button{font:inherit;cursor:pointer}
+button:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+header{background:var(--blue);color:#fff}
+.hd{max-width:860px;margin:auto;padding:18px 16px 14px;display:flex;flex-wrap:wrap;gap:8px 20px;align-items:end;justify-content:space-between}
+header h1{font-size:clamp(26px,5vw,38px);font-weight:600}
+header p{margin:2px 0 0;opacity:.85;font-size:14px}
+.stats{display:flex;gap:18px;font-size:14px}
+.stats b{display:block;font:600 22px "Space Grotesk",sans-serif}
+.bar{height:6px;background:rgba(255,255,255,.25)}
+.bar i{display:block;height:100%;background:#fff;width:0;transition:width .3s}
+</style>
+<header>
+  <div class="hd">
+    <div><h1>AI final flashcards</h1><p>CNN · Detection · RNN · NLP · Tokenization · Transformers</p></div>
+    <div class="stats">
+      <div><b id="sLeft">–</b>left</div>
+      <div><b id="sOk">0</b>correct</div>
+      <div><b id="sBad">0</b>mistakes</div>
+    </div>
+  </div>
+  <div class="bar"><i id="prog"></i></div>
+</header>
+
+<style>
+main{max-width:860px;margin:auto;padding:16px}
+.tools{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:14px}
+.chip{border:1.5px solid var(--line);background:var(--bg);color:var(--ink);border-radius:999px;padding:8px 14px;min-height:40px;font-size:14px}
+.chip.on{background:var(--blue);border-color:var(--blue);color:#fff}
+.card{border:2px solid var(--line);border-radius:14px;background:var(--zone);padding:22px 20px}
+.meta{display:flex;justify-content:space-between;gap:8px;font-size:13px;color:var(--mut);margin-bottom:10px}
+.tag{font-weight:600;color:var(--blue)}
+:root[data-theme=dark] .tag{color:#8fa6ff}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]) .tag{color:#8fa6ff}}
+.review{background:var(--badbg);color:var(--bad);border-radius:6px;padding:1px 8px;font-weight:600}
+.q{font:600 clamp(19px,3.2vw,24px)/1.3 "Space Grotesk",sans-serif;margin:0 0 18px}
+.opts{display:grid;gap:10px}
+.opt{display:flex;gap:12px;align-items:flex-start;text-align:start;width:100%;border:2px solid var(--line);background:var(--bg);color:var(--ink);border-radius:10px;padding:12px 14px;min-height:48px;font-size:16px}
+.opt:hover:not(:disabled){border-color:var(--blue)}
+.opt .k{flex:none;width:26px;height:26px;border-radius:6px;background:var(--zone);display:grid;place-items:center;font:600 14px "Space Grotesk",sans-serif}
+.opt:disabled{cursor:default}
+.opt.ok{border-color:var(--ok);background:var(--okbg)}
+.opt.bad{border-color:var(--bad);background:var(--badbg)}
+.opt.ok .k{background:var(--ok);color:#fff}.opt.bad .k{background:var(--bad);color:#fff}
+.ex{margin-top:16px;border-radius:12px;padding:16px 18px;border-left:6px solid var(--ok);background:var(--okbg)}
+.ex.bad{border-color:var(--bad);background:var(--badbg)}
+.ex h3{font-size:18px;margin-bottom:6px}
+.ex p{margin:0}
+.ex .ans{margin-top:8px;font-size:14px;color:var(--mut)}
+.nav{display:flex;gap:10px;justify-content:flex-end;margin-top:14px;flex-wrap:wrap}
+.btn{border:0;border-radius:10px;padding:12px 20px;min-height:46px;background:var(--blue);color:#fff;font-weight:600}
+.btn.alt{background:var(--zone);color:var(--ink);border:2px solid var(--line)}
+.hint{font-size:13px;color:var(--mut);margin-top:10px}
+</style>
+<main>
+  <div class="tools" id="topics"></div>
+  <section id="view"></section>
+  <p class="hint">Keys: 1–4 to answer, Enter for next. Wrong cards come back a few cards later until you get them right.</p>
+</main>
+
+<style>
+.res h2{font-size:clamp(28px,5vw,40px);margin-bottom:6px}
+.res .big{display:flex;gap:28px;flex-wrap:wrap;margin:14px 0 22px}
+.res .big div{font-size:14px;color:var(--mut)}
+.res .big b{display:block;font:600 34px "Space Grotesk",sans-serif;color:var(--ink)}
+.row{display:grid;grid-template-columns:minmax(0,9em) minmax(0,1fr) 4.5em;gap:10px;align-items:center;margin:8px 0;font-size:14px}
+.track{height:14px;background:var(--zone);border-radius:7px;overflow:hidden}
+.track i{display:block;height:100%;background:var(--blue)}
+.track i.low{background:var(--bad)}
+.miss{border:2px solid var(--line);border-radius:12px;padding:14px 16px;margin:10px 0;background:var(--zone)}
+.miss h3{font-size:17px;margin:4px 0 6px}
+.miss .c{color:var(--ok);font-weight:600}
+.miss p{margin:4px 0 0;font-size:15px}
+.miss .n{font-size:13px;color:var(--bad);font-weight:600}
+</style>
+
+<script>
+{
+const T={cnn:'CNN',det:'Detection',rnn:'RNN',nlp:'NLP',tok:'Tokenization',tr:'Transformers'};
+// [topic, question, options (first = correct), explanation]
+const D=[
+['cnn','Input 7×7, 3×3 filter, stride 2, no padding. Output size?',['3×3','5×5','2×2','4×4'],'(N − F)/S + 1 = (7 − 3)/2 + 1 = 3.'],
+['cnn','Input 7×7, 3×3 filter, stride 3, no padding. What happens?',["The filter doesn't fit: (7 − 3)/3 is not an integer",'Output is 2×2','Output is 3×3','Output is 1×1'],'(7 − 3)/3 = 1.33, not a whole number, so a 3×3 filter cannot be applied to 7×7 with stride 3.'],
+['cnn','Stride 1, 5×5 filter. How much zero-padding keeps the spatial size the same?',['2','1','3','5'],'P = (F − 1)/2 = (5 − 1)/2 = 2. F = 3 → P = 1, F = 7 → P = 3.'],
+['cnn','Input 32×32×3, ten 5×5 filters, stride 1, pad 2. Number of parameters?',['760','750','250','7,680'],'Each filter: 5·5·3 + 1 bias = 76. Then 76 × 10 = 760. Output volume is 32×32×10.'],
+['cnn','Parameters of a conv layer with K filters of size F×F on C input channels?',['F²·C·K + K','F²·K','F·C·K','(F + C)·K'],'F²CK weights plus K biases, one bias per filter.'],
+['cnn','Output size formula for a conv layer (width)?',['W₂ = (W₁ − F + 2P)/S + 1','W₂ = (W₁ + F − 2P)/S','W₂ = W₁/S','W₂ = (W₁ − F)/P + 1'],'W₂ = (W₁ − F + 2P)/S + 1. The depth of the output equals the number of filters K.'],
+['cnn','Max pool 2×2, stride 2 on [[1,1,2,4],[5,6,7,8],[3,2,1,0],[1,2,3,4]]?',['[[6,8],[3,4]]','[[3.25,5.25],[2,2]]','[[5,7],[3,3]]','[[6,8],[2,4]]'],'Max of each 2×2 block: 6, 8, 3, 4. [[3.25,5.25],[2,2]] would be average pooling.'],
+['cnn','Average pool 2×2, stride 2: top-left block is 1, 1, 5, 6. Value?',['3.25','6','13','2.5'],'(1 + 1 + 5 + 6)/4 = 13/4 = 3.25.'],
+['cnn','Learnable parameters in a pooling layer?',['0','F²','F²·C','1 per channel'],'Pooling takes a fixed max or average, so it has nothing to learn. It adds spatial invariance.'],
+['cnn','What is a depthwise separable convolution?',['Depthwise conv (groups = input channels) followed by a 1×1 pointwise conv','Two stacked 3×3 convs','A conv followed by max pooling','A conv with stride 2'],'Each channel is filtered on its own, then a 1×1 conv mixes channels. Far fewer parameters, used in lightweight CNNs like MobileNet.'],
+['cnn','Grouped convolution with g groups vs standard conv: number of weights?',['g times fewer','g times more','The same','g² times fewer'],'Weights = F·F·(C_in/g)·C_out, because each filter only sees C_in/g channels.'],
+['cnn','3×3 conv, 16 → 32 channels. Depthwise separable weights (no bias)?',['144 + 512 = 656','4,608','2,304','512'],'Depthwise 3·3·16 = 144, pointwise 1·1·16·32 = 512, total 656. Standard would be 3·3·16·32 = 4,608 (about 7× more).'],
+['cnn','BatchNorm: why scale and shift with γx̂ + β after standardising?',['So the network can undo or adjust the normalisation if needed','To make the mean exactly 0','To remove the bias','To reduce batch size'],'Each batch is standardised with (x − mean)/std, then learnable γ and β let the network restore the best distribution.'],
+['cnn','In an 8-bit RGB image, each channel value lies in:',['0 to 255','0 to 1 only','−128 to 127','0 to 1023'],'8 bits = 256 levels, so 0 ≤ value ≤ 255 for R, G and B.'],
+['det','Object detection =',['Classification + localization of (possibly many) objects','Classification only','Localization only','Pixel-wise labelling'],'Detection says what each object is and where it is (bounding box), for multiple objects and classes.'],
+['det','From what IoU is a detection usually counted as "correct"?',['≥ 0.5','≥ 0.25','≥ 0.9','= 1.0'],'IoU = area of intersection / area of union. The usual threshold is 0.5.'],
+['det','Boxes A = (0,0,4,4) and B = (1,0,5,4). IoU?',['0.6','0.75','0.5','0.4'],'Intersection = 3 × 4 = 12. Union = 16 + 16 − 12 = 20. IoU = 12/20 = 0.6.'],
+['det','What does Non-Maximum Suppression do?',['Removes duplicate boxes for the same object, keeping the highest-confidence one','Creates anchor boxes','Normalises the image','Adds more boxes'],'Pick the box with the highest score, discard boxes with IoU ≥ 0.5 against it, repeat.'],
+['det','Which is a ONE-stage detector?',['YOLO','R-CNN','Faster R-CNN','Mask R-CNN'],'One-stage (YOLO, SSD, RetinaNet): fast, predicts class + box directly. Two-stage (R-CNN family): region proposals first, more accurate, slower.'],
+['det','Which is TRUE about anchor boxes?',['Predefined boxes with set sizes and aspect ratios; the model predicts offsets','They are learned during training','YOLOv1 used them','Each grid cell has exactly one anchor'],'Anchors are designed before training, not learned. Used from YOLOv2 onwards, in SSD (default boxes) and in the Faster R-CNN RPN.'],
+['det','YOLO: 3×3 grid, 2 anchors, 3 classes. Output shape?',['3×3×16','3×3×8','3×3×10','3×3×6'],'Per anchor: Pc, bx, by, bh, bw + 3 classes = 8. Two anchors → 16. So 3×3×2×8.'],
+['det','YOLO: 19×19 grid, 5 anchors, 80 classes. Values per grid cell?',['425','85','400','80'],'Per anchor 5 + 80 = 85. Five anchors → 5 × 85 = 425. Output 19×19×425.'],
+['det','Biggest disadvantage of sliding-window detection?',['Very high computational cost','Low accuracy on big objects','It needs anchors','It cannot classify'],'Running a CNN on every window is expensive. The convolutional version fixes cost, but box coordinates are not very accurate.'],
+['det','In YOLO training, a ground-truth object is assigned to…',['The grid cell containing its midpoint and the anchor with highest IoU','Every grid cell it touches','The anchor with the lowest IoU','A random grid cell'],'Midpoint decides the grid cell. Among that cell’s anchors, the one with the highest IoU with the ground truth is used.'],
+['det','Which segmentation separates Car A from Car B?',['Instance','Semantic','Thresholding','Edge-based'],'Semantic gives all cars the same label. Instance separates individual objects. Panoptic = semantic + instance.'],
+['det','Faster R-CNN uses anchor boxes in its…',['Region Proposal Network (RPN)','Softmax layer','Pooling layer','Loss function only'],'The RPN uses anchors to generate candidate regions of interest.'],
+['rnn','What makes an RNN different from a vanilla NN?',['It keeps a hidden state and reuses the same weights at every time step','It has no weights','It uses a new weight matrix per step','It only takes fixed-length input'],'h_t = f_W(h_{t−1}, x_t): same function and parameters every step, so model size does not grow with input length.'],
+['rnn','Recurrent weight w_h = 2, unrolled 50 steps → input × 2⁵⁰. This is the…',['Exploding gradient problem','Vanishing gradient problem','Overfitting','Dead ReLU'],'w_h > 1 gives a huge number, so steps are too large and training bounces around. w_h < 1 (0.5⁵⁰ ≈ 0) gives vanishing gradients.'],
+['rnn','Recurrent weight w_h = 0.5 over many steps leads to…',['Vanishing gradient: steps too small','Exploding gradient','Faster convergence','No effect'],'0.5 raised to a large power is almost 0, so gradients vanish and learning of early steps stalls.'],
+['rnn','How many gates does an LSTM unit have?',['3: input, output, forget','2: update and reset','1: forget','4: input, output, forget, reset'],'An LSTM has a cell plus 3 gates. Update and reset are the GRU gates.'],
+['rnn','A forget-gate value of 0 means:',['Discard the information','Keep the information','Output the information','Reset the weights'],'Gate values are between 0 and 1: 1 keeps, 0 discards.'],
+['rnn','How does a GRU differ from an LSTM?',['No context (cell) vector or output gate, so fewer parameters','More gates and more parameters','It cannot handle sequences','It always performs much worse'],'GRU (2014) is like an LSTM with fewer parameters and similar performance on speech, music and NLP.'],
+['rnn','Sentiment classification of a sentence is which RNN type?',['Many-to-one','One-to-one','One-to-many','Many-to-many'],'Many words in, one label out. Image captioning is one-to-many; translation is many-to-many.'],
+['rnn','Which is an RNN disadvantage from the slides?',['Recurrent computation is slow and long-range information is hard to access','Model size grows with input length','Cannot process variable length','Different weights per step'],'RNNs can take any length with fixed model size, but they are sequential (slow) and forget far-back information in practice.'],
+['nlp','"better" → "good" is an example of…',['Lemmatization','Stemming','Tokenization','Stop-word removal'],'Lemmatization is dictionary-based and meaning-aware, always a valid word. Stemming only cuts suffixes ("better" stays "better").'],
+['nlp','Which statement about stemming is TRUE?',['It cuts suffixes by rules and may produce non-words like "easili"','It always returns dictionary words','It is slower than lemmatization','It uses part of speech'],'Stemming is crude and fast. Lemmatization is slower but always meaningful.'],
+['nlp','What are stop words?',['Very common words ("is", "the", "and") removed because they carry little meaning','Words at the end of a sentence','Misspelled words','Rare words'],'Removing them reduces noise: "This is an example of a sentence…" → "example sentence…".'],
+['nlp','Main weakness of Bag of Words?',['It loses word order and context','Too slow','Cannot count words','Needs a GPU'],'BoW only counts words. TF-IDF also loses order.'],
+['nlp','Two documents; "NLP" appears in both. IDF (natural log)?',['0','0.69','1','0.5'],'IDF = log(N/df) = log(2/2) = 0. A word in only one of two documents: log 2 = 0.69.'],
+['nlp','Doc "Hi, I love NLP": TF of "love"?',['0.25','1','0.2','0.69'],'TF = count / total words = 1/4 = 0.25. TF-IDF = 0.25 × 0.69 = 0.1725.'],
+['nlp','Main drawback of one-hot encoding?',['Very sparse, high-dimensional vectors with no similarity between words','Vectors are dense','Hard to implement','Depends on context'],'Vector length = vocabulary size, with a single 1.'],
+['nlp','Why can’t Word2Vec / GloVe handle polysemy ("bank")?',['They are static: one vector per word regardless of context','Too few dimensions','They use one-hot','They ignore frequency'],'Contextual models (BERT, GPT) use attention to give context-dependent vectors.'],
+['nlp','King − Man + Woman ≈ ?',['Queen','Prince','Woman','King'],'Word2Vec arithmetic removes the "male" direction and adds "female".'],
+['tok','How does BPE choose its next merge?',['Most frequent adjacent pair','count(ab)/(count(a)·count(b))','Smallest increase in loss','Random choice'],'BPE = raw frequency. The ratio is WordPiece; the loss criterion is Unigram.'],
+['tok','WordPiece merge score?',['count(ab) / (count(a) × count(b))','count(ab)','count(a) + count(b)','−log p(ab)'],'High score = parts that rarely appear apart (like PMI), so very frequent parts merge late.'],
+['tok','Corpus hug×10, pug×5, pun×12, bun×4, hugs×5. First BPE merge?',['u + g (20)','p + u (17)','u + n (16)','h + u (15)'],'u+g appears in hug(10) + pug(5) + hugs(5) = 20, the most frequent pair.'],
+['tok','Same corpus. First WordPiece merge?',['##g + ##s (score 0.05)','##u + ##g','p + ##u','##u + ##n'],'##g##s = 5/(20·5) = 0.05; all the ##u pairs score 1/36 ≈ 0.028.'],
+['tok','Which tokenizer works top-down (starts big and prunes)?',['Unigram LM','Byte-level BPE','WordPiece','Character-level'],'Unigram removes tokens whose removal increases loss least. BPE and WordPiece build up by merging.'],
+['tok','Match the markers Ġ, ##, ▁',['Ġ = byte-level BPE leading space; ## = WordPiece inner piece; ▁ = SentencePiece space','Ġ = WordPiece; ## = BPE; ▁ = Unigram','All mean end of word','Ġ = SentencePiece; ## = BPE; ▁ = WordPiece'],'GPT-2 stores a space as Ġ; BERT marks non-initial pieces with ##; SentencePiece turns spaces into ▁.'],
+['tok','Why does byte-level BPE never produce [UNK]?',['Its base vocabulary is all 256 bytes, so any UTF-8 text can be encoded','Huge word vocabulary','It deletes unknown characters','It uses ## markers'],'Any text is bytes. Downside: under-represented scripts (e.g. Uzbek ʻ) split into many byte tokens.'],
+['tok','WordPiece: a word with one unseen character ("bug", no "b") becomes…',['[UNK] for the whole word','Byte tokens','Only "b" is [UNK]','It is skipped'],'A known WordPiece weakness. SentencePiece with byte fallback gives <0x..> tokens instead.'],
+['tok','A larger vocabulary size V means…',['Shorter sequences but bigger embedding/output layers (V×d)','Longer sequences, smaller embeddings','No effect on cost','More [UNK]'],'Trade-off. Trend: 32K (Llama 2) → 128K (Llama 3) → 256K (Gemma). Attention cost grows with n².'],
+['tok','Correct model–tokenizer pairing?',['BERT – WordPiece; GPT-2 – byte-level BPE; T5 – SentencePiece (Unigram)','BERT – BPE; GPT-2 – WordPiece','T5 – WordPiece; BERT – Unigram','GPT-4 – WordPiece'],'Comparison slide: GPT-2/3/4, Llama 3 = byte-level BPE; BERT, ELECTRA = WordPiece; T5, ALBERT, XLNet = Unigram via SentencePiece.'],
+['tok','Unigram LM finds the best segmentation of a word with…',['Viterbi (dynamic programming)','Greedy longest match','Replaying merges','Random sampling only'],'x* = argmax P(x). WordPiece uses greedy longest-match-first; BPE replays merges in order.'],
+['tr','Why divide by √d_k in softmax(QKᵀ/√d_k)V?',['Keeps dot products from getting too large, so softmax doesn’t saturate','Makes weights sum to 1','Adds position information','Masks future tokens'],'Large scores push softmax towards one-hot with tiny gradients. Softmax, not scaling, makes rows sum to 1.'],
+['tr','What does masked (causal) self-attention do?',['Stops a token from seeing future tokens','Hides padding only','Removes stop words','Hides the encoder output'],'Used in decoders/GPT for autoregressive generation: upper triangle set to −∞, then softmax.'],
+['tr','Why do Transformers need positional encoding?',['They process tokens in parallel and have no sense of order','To reduce the vocabulary','To normalise embeddings','RNNs need it too'],'Sinusoidal or learned vectors are added: [0.5, 0.3, −0.8] + [0.1, −0.2, 0.05] = [0.6, 0.1, −0.75].'],
+['tr','Which architecture fits each task best?',['Encoder-only (BERT) → classification/NER; decoder-only (GPT) → generation; encoder–decoder (T5) → translation','BERT → chatbots; GPT → NER','T5 → classification only','All identical'],'From the "Types of modern LLMs" slide.'],
+['tr','Why multi-head attention?',['Each head learns a different relationship (subject–verb, coreference, position)','Zero parameters','Replaces positional encoding','Makes attention sequential'],'Heads look at the sequence in parallel, each in its own subspace.'],
+['tr','Which RNN limitations do Transformers solve?',['Sequential (slow) processing and weak long-range memory','Too many heads','Cannot use embeddings','Too parallel'],'Attention links any two tokens directly and runs in parallel. CNNs are local and weak at long range.'],
+['tr','After softmax, each row of the attention-weight matrix…',['Sums to 1','Sums to 0','Is between −1 and 1','Is one-hot'],'Softmax gives a probability distribution. Context vector = weighted sum of value vectors.'],
+['tr','Scores [1, 1, 2] → softmax weights?',['[0.212, 0.212, 0.576]','[0.25, 0.25, 0.5]','[0.333, 0.333, 0.333]','[1, 1, 2]'],'e¹ = 2.718, e² = 7.389, sum = 12.825 → 2.718/12.825 = 0.212 and 7.389/12.825 = 0.576.'],
+['tr','What does Add & Norm do?',['Adds the sub-layer input to its output (residual), then layer-normalises','Adds positional encoding','Adds two heads','Normalises the vocabulary'],'It stabilises and speeds up training. Feed Forward then processes each token separately.'],
+['tr','In the decoder, encoder–decoder (cross) attention takes queries from…',['The decoder; keys and values come from the encoder output','The encoder only','Positional encoding','The tokenizer'],'The decoder asks (Q) and looks up the encoder’s representation (K, V).'],
+['tr','Self-attention cost grows with sequence length n as…',['n²','n','log n','constant'],'Every token attends to every other token, so the score matrix is n×n.']
+];
+const KEY='aiFlash_v1';
+let S={stats:{},log:[]};
+try{const r=localStorage.getItem(KEY);if(r)S=Object.assign(S,JSON.parse(r))}catch(e){}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const shuf=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
+let topic='all',queue=[],cur=null,order=[],answered=false,sess={ok:0,bad:0,wrong:new Set(),firstTry:{}},total=0;
+const view=document.getElementById('view');
+function ids(t){return D.map((d,i)=>i).filter(i=>t==='all'||t==='review'?true:D[i][0]===t)}
+function start(list){queue=shuf(list);total=queue.length;sess={ok:0,bad:0,wrong:new Set(),firstTry:{}};next()}
+function chips(){
+  const wrongAll=Object.keys(S.stats).filter(k=>S.stats[k].w>0).length;
+  const items=[['all','All ('+D.length+')'],...Object.entries(T).map(([k,v])=>[k,v+' ('+D.filter(d=>d[0]===k).length+')']),['review','My mistakes ('+wrongAll+')']];
+  document.getElementById('topics').innerHTML=items.map(([k,v])=>`<button class="chip${k===topic?' on':''}" data-t="${k}">${esc(v)}</button>`).join('');
+}
+document.getElementById('topics').addEventListener('click',e=>{
+  const b=e.target.closest('[data-t]');if(!b)return;topic=b.dataset.t;chips();
+  if(topic==='review'){const l=Object.keys(S.stats).filter(k=>S.stats[k].w>0).map(Number);if(!l.length){view.innerHTML='<div class="card"><p class="q">No saved mistakes yet.</p><p>Answer some cards first. Any card you get wrong is saved here.</p></div>';return}start(l)}
+  else start(ids(topic));
+});
+function hud(){
+  document.getElementById('sLeft').textContent=queue.length+(cur!==null&&!answered?1:0);
+  document.getElementById('sOk').textContent=sess.ok;
+  document.getElementById('sBad').textContent=sess.bad;
+  const done=Object.keys(sess.firstTry).length;
+  document.getElementById('prog').style.width=(total?Math.min(100,100*(total-queue.length-(answered?0:1))/total):0)+'%';
+}
+function next(){
+  if(!queue.length){cur=null;results();hud();return}
+  cur=queue.shift();answered=false;
+  const d=D[cur];order=shuf(d[2].map((o,i)=>i));
+  const isRev=sess.wrong.has(cur);
+  view.innerHTML=`<div class="card">
+   <div class="meta"><span class="tag">${T[d[0]]}</span>${isRev?'<span class="review">Review</span>':''}<span>${total-queue.length} / ${total}</span></div>
+   <p class="q">${esc(d[1])}</p>
+   <div class="opts">${order.map((o,i)=>`<button class="opt" data-o="${o}"><span class="k">${i+1}</span><span>${esc(d[2][o])}</span></button>`).join('')}</div>
+   <div id="exp"></div></div>`;
+  hud();
+}
+function answer(o){
+  if(answered||cur===null)return;answered=true;
+  const d=D[cur],ok=o===0,st=S.stats[cur]||(S.stats[cur]={r:0,w:0});
+  if(ok){st.r++;sess.ok++;if(sess.wrong.has(cur)&&st.w>0){} }
+  else{st.w++;sess.bad++;sess.wrong.add(cur);queue.splice(Math.min(3,queue.length),0,cur)}
+  if(!(cur in sess.firstTry))sess.firstTry[cur]=ok;
+  if(ok&&S.stats[cur].w>0&&topic==='review'){}
+  save();
+  view.querySelectorAll('.opt').forEach(b=>{b.disabled=true;const v=+b.dataset.o;if(v===0)b.classList.add('ok');else if(v===o)b.classList.add('bad')});
+  document.getElementById('exp').innerHTML=`<div class="ex${ok?'':' bad'}"><h3>${ok?'Correct':'Not quite. This card will come back.'}</h3>
+   <p>${esc(d[3])}</p>${ok?'':`<p class="ans">Correct answer: <b>${esc(d[2][0])}</b></p>`}</div>
+   <div class="nav"><button class="btn" id="nx">${queue.length?'Next card':'See results'}</button></div>`;
+  document.getElementById('nx').focus();
+  hud();
+}
+view.addEventListener('click',e=>{const b=e.target.closest('.opt');if(b)answer(+b.dataset.o);if(e.target.id==='nx')next();
+  if(e.target.dataset.act==='rev'){topic='review';chips();start([...sess.wrong])}
+  if(e.target.dataset.act==='all'){topic='all';chips();start(ids('all'))}
+  if(e.target.dataset.act==='clear'){S={stats:{},log:[]};save();chips();view.querySelector('#cl').textContent='Saved history cleared.'}
+});
+document.addEventListener('keydown',e=>{
+  if(e.target.tagName==='INPUT')return;
+  if(!answered&&cur!==null&&/^[1-4]$/.test(e.key)){const b=view.querySelectorAll('.opt')[+e.key-1];if(b)answer(+b.dataset.o)}
+  else if(answered&&e.key==='Enter'&&document.activeElement?.id!=='nx'){next()}
+});
+function results(){
+  const ft=sess.firstTry,keys=Object.keys(ft).map(Number);
+  const first=keys.filter(k=>ft[k]).length,pct=keys.length?Math.round(100*first/keys.length):0;
+  const by={};keys.forEach(k=>{const t=D[k][0];(by[t]=by[t]||{n:0,r:0}).n++;if(ft[k])by[t].r++});
+  const wrong=[...sess.wrong];
+  view.innerHTML=`<div class="res">
+   <h2>${pct>=80?'Strong round':pct>=60?'Getting there':'Keep reviewing'}: ${pct}% right first try</h2>
+   <div class="big"><div><b>${keys.length}</b>cards</div><div><b>${first}</b>right first try</div><div><b>${wrong.length}</b>cards missed</div><div><b>${sess.bad}</b>total wrong answers</div></div>
+   <h3 style="font-size:20px;margin-bottom:6px">Accuracy by topic (first try)</h3>
+   ${Object.entries(by).map(([t,v])=>{const p=Math.round(100*v.r/v.n);return`<div class="row"><span>${T[t]}</span><span class="track"><i class="${p<60?'low':''}" style="width:${p}%"></i></span><span>${p}% · ${v.r}/${v.n}</span></div>`}).join('')}
+   <div class="nav" style="justify-content:flex-start">${wrong.length?'<button class="btn" data-act="rev">Review my '+wrong.length+' mistakes</button>':''}<button class="btn alt" data-act="all">New round: all cards</button><button class="btn alt" data-act="clear">Clear saved history</button></div>
+   <p class="hint" id="cl"></p>
+   ${wrong.length?`<h3 style="font-size:20px;margin:22px 0 4px">What you missed</h3>`+wrong.map(k=>{const d=D[k];return`<div class="miss"><span class="n">${T[d[0]]} · wrong ${S.stats[k]?.w||1}×</span><h3>${esc(d[1])}</h3><p class="c">✓ ${esc(d[2][0])}</p><p>${esc(d[3])}</p></div>`}).join(''):'<p>No mistakes this round.</p>'}
+  </div>`;
+  chips();
+}
+chips();start(ids('all'));
+}
+</script>
+</body>
+</html>
